@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocMind</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #212121;
+    --sidebar: #171717;
+    --surface: #2f2f2f;
+    --surface2: #3d3d3d;
+    --surface3: #424242;
+    --border: #3d3d3d;
+    --border2: #2a2a2a;
+    --text: #ececec;
+    --text2: #b4b4b4;
+    --text3: #6e6e6e;
+    --accent: #19c37d;
+    --accent2: #10a67a;
+    --user-bg: #2f2f2f;
+    --input-bg: #2f2f2f;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 260px;
+    background: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border2);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar-top {
+    padding: 12px;
+    flex-shrink: 0;
+  }
+
+  .new-chat-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s;
+    text-align: left;
+  }
+
+  .new-chat-btn:hover { background: var(--surface); }
+
+  .new-chat-icon {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--text2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  .sidebar-section {
+    padding: 16px 12px 6px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-section-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 0 4px;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 12px;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .chat-item:hover { background: var(--surface); color: var(--text); }
+  .chat-item.active { background: var(--surface); color: var(--text); }
+
+  .chat-item-icon { font-size: 13px; flex-shrink: 0; opacity: 0.6; }
+  .chat-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Uploaded docs section in sidebar */
+  .docs-section {
+    padding: 12px;
+    border-top: 1px solid var(--border2);
+    flex-shrink: 0;
+  }
+
+  .docs-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+
+  .doc-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    background: var(--surface);
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--text2);
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(3px)} to{opacity:1;transform:translateY(0)} }
+
+  .doc-chip-icon { font-size: 12px; flex-shrink: 0; }
+  .doc-chip-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .doc-chip-status {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .doc-chip-status.done { background: var(--accent); }
+  .doc-chip-status.loading { background: #f0a500; animation: blink 0.8s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .sidebar-bottom {
+    padding: 12px;
+    border-top: 1px solid var(--border2);
+    flex-shrink: 0;
+  }
+
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .user-row:hover { background: var(--surface); }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #19c37d, #1a8c5a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .user-plan { font-size: 11px; color: var(--text3); }
+
+  /* ── Main ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Welcome / Empty state ── */
+  .welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 32px;
+  }
+
+  .welcome-logo {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #19c37d20, #19c37d40);
+    border: 1px solid #19c37d40;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .welcome-title {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+
+  .welcome-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 580px;
+  }
+
+  .welcome-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .welcome-card:hover { background: var(--surface2); border-color: var(--surface3); }
+
+  .welcome-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .welcome-card-sub {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.5;
+  }
+
+  /* Upload prompt */
+  .upload-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    max-width: 420px;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .upload-prompt:hover, .upload-prompt.drag {
+    border-color: var(--accent);
+    background: rgba(25, 195, 125, 0.05);
+  }
+
+  .upload-prompt input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%; height: 100%;
+  }
+
+  .upload-prompt-icon { font-size: 28px; }
+
+  .upload-prompt-text {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .upload-prompt-text strong { color: var(--text); font-weight: 500; }
+
+  .upload-prompt-types {
+    display: flex;
+    gap: 6px;
+  }
+
+  .utype {
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Messages ── */
+  .messages-wrap {
+    flex: 1;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+  }
+
+  .messages-wrap.visible { display: flex; }
+
+  .messages-inner {
+    max-width: 740px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .msg {
+    display: flex;
+    gap: 16px;
+    padding: 20px 0;
+    animation: msgIn 0.2s ease both;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg + .msg { border-top: 1px solid var(--border2); }
+
+  .msg-avatar {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .msg.user .msg-avatar {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    font-size: 12px;
+  }
+
+  .msg.ai .msg-avatar {
+    background: linear-gradient(135deg, #19c37d20, #19c37d40);
+    border: 1px solid #19c37d30;
+    font-size: 18px;
+  }
+
+  .msg-content { flex: 1; min-width: 0; }
+
+  .msg-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .msg-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  .msg.user .msg-text { color: var(--text); }
+
+  .msg-text p { margin-bottom: 12px; }
+  .msg-text p:last-child { margin-bottom: 0; }
+  .msg-text strong { font-weight: 600; }
+  .msg-text em { color: var(--text2); }
+  .msg-text code {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    background: var(--surface2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #e8b4b8;
+  }
+
+  .msg-text ul, .msg-text ol {
+    padding-left: 24px;
+    margin-bottom: 12px;
+  }
+
+  .msg-text li { margin-bottom: 4px; }
+
+  /* Thinking */
+  .thinking-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+  }
+
+  .thinking-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    animation: td 1.2s infinite;
+  }
+
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes td {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ── Input area ── */
+  .input-zone {
+    padding: 16px 20px 20px;
+    flex-shrink: 0;
+  }
+
+  .input-container {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  /* Upload bar (shows when files attached) */
+  .attached-bar {
+    display: none;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .attached-bar.visible { display: flex; }
+
+  .attached-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text2);
+    animation: fadeIn 0.15s ease;
+  }
+
+  .attached-chip-remove {
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1;
+    transition: color 0.1s;
+    margin-left: 2px;
+  }
+
+  .attached-chip-remove:hover { color: var(--text); }
+
+  .input-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .input-box.has-attached {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .input-box:focus-within { border-color: var(--surface3); }
+
+  .attach-btn {
+    background: transparent;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    font-size: 17px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-bottom: 2px;
+    position: relative;
+  }
+
+  .attach-btn:hover { color: var(--text); background: var(--surface2); }
+
+  .attach-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%; height: 100%;
+  }
+
+  .input-box textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    resize: none;
+    line-height: 1.5;
+    max-height: 200px;
+    min-height: 24px;
+    caret-color: var(--accent);
+  }
+
+  .input-box textarea::placeholder { color: var(--text3); }
+
+  .send-btn {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: white;
+    font-size: 15px;
+  }
+
+  .send-btn:hover { background: var(--accent2); }
+  .send-btn:disabled { background: var(--surface2); color: var(--text3); cursor: not-allowed; }
+
+  .input-footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 10px;
+  }
+
+  /* Convert bar */
+  .convert-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(25, 195, 125, 0.06);
+    border: 1px solid rgba(25, 195, 125, 0.2);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .convert-bar.visible { display: flex; }
+
+  .convert-bar-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .convert-bar-text strong { color: var(--accent); font-weight: 500; }
+
+  .convert-bar-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .convert-bar-btn:hover { background: var(--accent2); }
+  .convert-bar-btn:disabled { background: var(--surface2); color: var(--text3); cursor: not-allowed; }
+
+  .progress-line {
+    height: 2px;
+    background: var(--border2);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .progress-line.visible { display: block; }
+
+  .progress-line-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* RAG badge */
+  .rag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 6px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .rag-badge.smart {
+    background: rgba(99, 102, 241, 0.15);
+    color: #a5b4fc;
+    border: 1px solid rgba(99, 102, 241, 0.25);
+  }
+
+  .rag-badge.direct {
+    background: rgba(25, 195, 125, 0.10);
+    color: var(--accent);
+    border: 1px solid rgba(25, 195, 125, 0.2);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--surface3); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <button class="new-chat-btn" onclick="newSession()">
+      <div class="new-chat-icon">＋</div>
+      New chat
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Recent</div>
+  </div>
+
+  <div class="sidebar-scroll" id="chatHistory">
+    <div class="chat-item active">
+      <span class="chat-item-icon">💬</span>
+      <span class="chat-item-name">New conversation</span>
+    </div>
+  </div>
+
+  <div class="docs-section" id="docsSection" style="display:none">
+    <div class="docs-label">LOADED DOCUMENTS</div>
+    <div id="docChips"></div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-row">
+      <div class="user-avatar">U</div>
+      <div>
+        <div class="user-name">Your Workspace</div>
+        <div class="user-plan">DocMind Pro</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Welcome screen -->
+  <div class="welcome" id="welcomeScreen">
+    <div class="welcome-logo">🧠</div>
+    <div class="welcome-title">What do your documents say?</div>
+
+    <div class="upload-prompt" id="uploadPrompt">
+      <input type="file" id="fileInputWelcome" multiple accept=".pdf,.docx,.xlsx,.pptx" />
+      <div class="upload-prompt-icon">📂</div>
+      <div class="upload-prompt-text">
+        <strong>Upload your documents to get started</strong><br>
+        Drag & drop or click to browse
+      </div>
+      <div class="upload-prompt-types">
+        <span class="utype">PDF</span>
+        <span class="utype">DOCX</span>
+        <span class="utype">XLSX</span>
+        <span class="utype">PPTX</span>
+      </div>
+    </div>
+
+    <div class="welcome-cards" id="welcomeCards" style="display:none">
+      <div class="welcome-card" onclick="usePrompt(this)">
+        <div class="welcome-card-title">📋 Summarize everything</div>
+        <div class="welcome-card-sub">Get a complete overview of all uploaded documents</div>
+      </div>
+      <div class="welcome-card" onclick="usePrompt(this)">
+        <div class="welcome-card-title">🔢 Extract all data & numbers</div>
+        <div class="welcome-card-sub">List every figure, stat and data point found</div>
+      </div>
+      <div class="welcome-card" onclick="usePrompt(this)">
+        <div class="welcome-card-title">💡 Key findings & insights</div>
+        <div class="welcome-card-sub">What are the most important takeaways?</div>
+      </div>
+      <div class="welcome-card" onclick="usePrompt(this)">
+        <div class="welcome-card-title">⚖️ Compare documents</div>
+        <div class="welcome-card-sub">Find similarities and differences across files</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-wrap" id="messagesWrap">
+    <div class="messages-inner" id="messages"></div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-zone">
+    <div class="input-container">
+
+      <!-- Convert bar -->
+      <div class="convert-bar" id="convertBar">
+        <div style="flex: 1; min-width: 0;">
+          <div class="convert-bar-text" id="convertBarText"><strong>0 files</strong> ready to convert</div>
+          <div class="progress-line" id="progressLine">
+            <div class="progress-line-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <button class="convert-bar-btn" id="convertBtn" onclick="convertFiles()">Convert →</button>
+      </div>
+
+      <!-- Attached chips -->
+      <div class="attached-bar" id="attachedBar"></div>
+
+      <!-- Input box -->
+      <div class="input-box" id="inputBox">
+        <button class="attach-btn" title="Attach files">
+          <input type="file" id="fileInputChat" multiple accept=".pdf,.docx,.xlsx,.pptx" />
+          📎
+        </button>
+        <textarea
+          id="questionInput"
+          placeholder="Message DocMind..."
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuestion()" disabled title="Send">
+          ↑
+        </button>
+      </div>
+      <div class="input-footer-note">DocMind reads your documents accurately. Always verify important information.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  let sessionId = null;
+  let pendingFiles = [];
+  let isThinking = false;
+
+  // ── File inputs ──────────────────────────────────────────
+
+  // Welcome upload
+  const uploadPrompt = document.getElementById('uploadPrompt');
+  uploadPrompt.addEventListener('dragover', e => { e.preventDefault(); uploadPrompt.classList.add('drag'); });
+  uploadPrompt.addEventListener('dragleave', () => uploadPrompt.classList.remove('drag'));
+  uploadPrompt.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadPrompt.classList.remove('drag');
+    addFiles([...e.dataTransfer.files]);
+  });
+
+  document.getElementById('fileInputWelcome').addEventListener('change', e => {
+    addFiles([...e.target.files]);
+    e.target.value = '';
+  });
+
+  document.getElementById('fileInputChat').addEventListener('change', e => {
+    addFiles([...e.target.files]);
+    e.target.value = '';
+  });
+
+  function addFiles(newFiles) {
+    const allowed = ['.pdf', '.docx', '.xlsx', '.pptx'];
+    newFiles.forEach(f => {
+      const ext = '.' + f.name.split('.').pop().toLowerCase();
+      if (!allowed.includes(ext)) { alert(`"${f.name}" not supported.`); return; }
+      if (!pendingFiles.find(p => p.name === f.name)) {
+        pendingFiles.push(f);
+        addAttachedChip(f);
+        addDocToSidebar(f, 'loading');
+      }
+    });
+
+    if (pendingFiles.length > 0) {
+      updateConvertBar();
+    }
+  }
+
+  function addAttachedChip(file) {
+    const bar = document.getElementById('attachedBar');
+    bar.classList.add('visible');
+    document.getElementById('inputBox').classList.add('has-attached');
+
+    const ext = file.name.split('.').pop().toUpperCase();
+    const icons = { PDF:'📄', DOCX:'📝', XLSX:'📊', PPTX:'📑' };
+
+    const chip = document.createElement('div');
+    chip.className = 'attached-chip';
+    chip.id = 'chip-' + file.name.replace(/[^a-z0-9]/gi, '_');
+    chip.innerHTML = `
+      <span>${icons[ext] || '📁'}</span>
+      <span>${file.name}</span>
+      <span class="attached-chip-remove" onclick="removeFile('${file.name}', this)">×</span>
+    `;
+    bar.appendChild(chip);
+  }
+
+  function removeFile(name, el) {
+    pendingFiles = pendingFiles.filter(f => f.name !== name);
+    el.closest('.attached-chip').remove();
+
+    if (pendingFiles.length === 0) {
+      document.getElementById('attachedBar').classList.remove('visible');
+      document.getElementById('inputBox').classList.remove('has-attached');
+      document.getElementById('convertBar').classList.remove('visible');
+    } else {
+      updateConvertBar();
+    }
+  }
+
+  function updateConvertBar() {
+    const bar = document.getElementById('convertBar');
+    const text = document.getElementById('convertBarText');
+    bar.classList.add('visible');
+    text.innerHTML = `<strong>${pendingFiles.length} file${pendingFiles.length > 1 ? 's' : ''}</strong> ready to convert to Markdown`;
+  }
+
+  function addDocToSidebar(file, status) {
+    const section = document.getElementById('docsSection');
+    const chips = document.getElementById('docChips');
+    section.style.display = 'block';
+
+    const ext = file.name.split('.').pop().toUpperCase();
+    const icons = { PDF:'📄', DOCX:'📝', XLSX:'📊', PPTX:'📑' };
+    const id = 'sdoc-' + file.name.replace(/[^a-z0-9]/gi, '_');
+
+    const chip = document.createElement('div');
+    chip.className = 'doc-chip';
+    chip.id = id;
+    chip.innerHTML = `
+      <span class="doc-chip-icon">${icons[ext] || '📁'}</span>
+      <span class="doc-chip-name" title="${file.name}">${file.name}</span>
+      <div class="doc-chip-status ${status}" id="sdot-${id}"></div>
+    `;
+    chips.appendChild(chip);
+  }
+
+  function markDocReady(filename) {
+    const id = 'sdoc-' + filename.replace(/[^a-z0-9]/gi, '_');
+    const dot = document.getElementById(`sdot-${id}`);
+    if (dot) { dot.className = 'doc-chip-status done'; }
+  }
+
+  // ── Convert ──────────────────────────────────────────────
+  async function convertFiles() {
+    if (!pendingFiles.length) return;
+
+    const btn = document.getElementById('convertBtn');
+    btn.disabled = true;
+    btn.textContent = 'Converting...';
+
+    const progressLine = document.getElementById('progressLine');
+    const progressFill = document.getElementById('progressFill');
+    const convertBarText = document.getElementById('convertBarText');
+
+    progressLine.classList.add('visible');
+    progressFill.style.width = '20%';
+    convertBarText.innerHTML = 'Converting to Markdown...';
+
+    const formData = new FormData();
+    pendingFiles.forEach(f => formData.append('files', f));
+
+    try {
+      progressFill.style.width = '50%';
+      const res = await fetch(`${API}/upload`, { method: 'POST', body: formData });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail); }
+
+      const data = await res.json();
+      sessionId = data.session_id;
+
+      progressFill.style.width = '100%';
+
+      // Show RAG status
+      const ragInfo = data.rag_enabled
+        ? `<div class="rag-badge smart">🧠 Smart Retrieval — ${data.total_chunks} chunks indexed</div>`
+        : `<div class="rag-badge direct">📄 Direct Mode — full document in context</div>`;
+
+      convertBarText.innerHTML = `✓ <strong>${data.files.length} document${data.files.length > 1 ? 's' : ''}</strong> converted — ready to chat${ragInfo}`;
+
+      data.files.forEach(fi => markDocReady(fi.filename));
+
+      // Enable chat
+      document.getElementById('sendBtn').disabled = false;
+      document.getElementById('questionInput').placeholder = 'Ask anything about your documents...';
+
+      // Show welcome cards
+      document.getElementById('welcomeCards').style.display = 'grid';
+
+      // Update convert bar
+      btn.textContent = '+ Add more';
+      btn.disabled = false;
+      btn.onclick = () => document.getElementById('fileInputChat').click();
+
+      // Clear attached chips (they're now in sidebar)
+      document.getElementById('attachedBar').innerHTML = '';
+      document.getElementById('attachedBar').classList.remove('visible');
+      document.getElementById('inputBox').classList.remove('has-attached');
+      pendingFiles = [];
+
+    } catch (err) {
+      convertBarText.innerHTML = `⚠️ Error: ${err.message}`;
+      progressFill.style.background = '#e03c2a';
+      btn.disabled = false;
+      btn.textContent = 'Retry';
+    }
+  }
+
+  // ── Chat ─────────────────────────────────────────────────
+  async function sendQuestion() {
+    const input = document.getElementById('questionInput');
+    const question = input.value.trim();
+    if (!question || isThinking || !sessionId) return;
+
+    // Switch from welcome to messages view
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('messagesWrap').classList.add('visible');
+
+    input.value = '';
+    autoResize(input);
+    isThinking = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    addMsg('user', question);
+    const thinking = addThinking();
+
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, question })
+      });
+
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail); }
+      const data = await res.json();
+
+      thinking.remove();
+      addMsg('ai', data.answer);
+
+    } catch (err) {
+      thinking.remove();
+      addMsg('ai', '⚠️ ' + err.message);
+    }
+
+    isThinking = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('questionInput').focus();
+  }
+
+  function addMsg(role, text) {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+
+    const avatar = role === 'user' ? 'U' : '🧠';
+    const name = role === 'user' ? 'You' : 'DocMind';
+
+    div.innerHTML = `
+      <div class="msg-avatar">${avatar}</div>
+      <div class="msg-content">
+        <div class="msg-name">${name}</div>
+        <div class="msg-text">${formatAnswer(text)}</div>
+      </div>
+    `;
+
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+
+    const wrap = document.getElementById('messagesWrap');
+    wrap.scrollTop = wrap.scrollHeight;
+    return div;
+  }
+
+  function addThinking() {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.innerHTML = `
+      <div class="msg-avatar">🧠</div>
+      <div class="msg-content">
+        <div class="msg-name">DocMind</div>
+        <div class="msg-text">
+          <div class="thinking-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+    const wrap = document.getElementById('messagesWrap');
+    wrap.scrollTop = wrap.scrollHeight;
+    return div;
+  }
+
+  function usePrompt(el) {
+    const title = el.querySelector('.welcome-card-title').textContent.replace(/^[\S]+\s/, '');
+    document.getElementById('questionInput').value = title;
+    sendQuestion();
+  }
+
+  // ── Helpers ──────────────────────────────────────────────
+  function formatAnswer(text) {
+    text = text
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/`(.*?)`/g,'<code>$1</code>')
+      .replace(/^- (.+)/gm, '<li>$1</li>');
+
+    text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+    return text.split('\n\n').map(p => p.trim() && !p.includes('<ul>') ? `<p>${p.replace(/\n/g,'<br>')}</p>` : p).join('');
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+  }
+
+  function newSession() {
+    if (sessionId) fetch(`${API}/session/${sessionId}`, { method: 'DELETE' }).catch(()=>{});
+    sessionId = null; pendingFiles = []; isThinking = false;
+
+    document.getElementById('welcomeScreen').style.display = 'flex';
+    document.getElementById('messagesWrap').classList.remove('visible');
+    document.getElementById('messages').innerHTML = '';
+    document.getElementById('welcomeCards').style.display = 'none';
+    document.getElementById('convertBar').classList.remove('visible');
+    document.getElementById('attachedBar').innerHTML = '';
+    document.getElementById('attachedBar').classList.remove('visible');
+    document.getElementById('inputBox').classList.remove('has-attached');
+    document.getElementById('sendBtn').disabled = true;
+    document.getElementById('questionInput').placeholder = 'Message DocMind...';
+    document.getElementById('docChips').innerHTML = '';
+    document.getElementById('docsSection').style.display = 'none';
+
+    const btn = document.getElementById('convertBtn');
+    btn.textContent = 'Convert →';
+    btn.onclick = convertFiles;
+    btn.disabled = false;
+  }
+</script>
+</body>
+</html>
